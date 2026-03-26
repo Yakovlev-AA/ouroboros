@@ -728,11 +728,3 @@ while True:
     # Short sleep in active mode (fast response), longer when idle (save CPU)
     _loop_sleep = 0.1 if (_now - _last_message_ts) < _ACTIVE_MODE_SEC else 0.5
     time.sleep(_loop_sleep)
-    )
-        _last_diag_heartbeat_ts = now_epoch
-
-    # Short sleep in active mode (fast response), longer when idle (save CPU)
-    _loop_sleep = 0.1 if (_now - _last_message_ts) < _ACTIVE_MODE_SEC else 0.5
-    time.sleep(_loop_sleep)
-ow - _last_message_ts) < _ACTIVE_MODE_SEC else 0.5
-    time.sleep(_loop_sleep)
