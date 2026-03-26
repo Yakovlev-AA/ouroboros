@@ -50,8 +50,22 @@ install_apply_patch()
 # ----------------------------
 # 1) Secrets + runtime config
 # ----------------------------
-from google.colab import userdata  # type: ignore
-from google.colab import drive  # type: ignore
+try:
+    from google.colab import userdata  # type: ignore
+    from google.colab import drive  # type: ignore
+    IN_COLAB = True
+except Exception:
+    IN_COLAB = False
+    class _UserdataStub:
+        @staticmethod
+        def get(name: str):
+            raise KeyError(name)
+    class _DriveStub:
+        @staticmethod
+        def mount(path: str):
+            return None
+    userdata = _UserdataStub()  # type: ignore
+    drive = _DriveStub()  # type: ignore
 
 _LEGACY_CFG_WARNED: Set[str] = set()
 
@@ -152,11 +166,14 @@ if str(ANTHROPIC_API_KEY or "").strip():
 # ----------------------------
 # 2) Mount Drive
 # ----------------------------
-if not pathlib.Path("/content/drive/MyDrive").exists():
+DEFAULT_DRIVE_ROOT = "/content/drive/MyDrive/Ouroboros" if IN_COLAB else str(pathlib.Path.home() / ".ouroboros")
+DEFAULT_REPO_DIR = "/content/ouroboros_repo" if IN_COLAB else str(pathlib.Path(__file__).resolve().parent)
+
+if IN_COLAB and not pathlib.Path("/content/drive/MyDrive").exists():
     drive.mount("/content/drive")
 
-DRIVE_ROOT = pathlib.Path("/content/drive/MyDrive/Ouroboros").resolve()
-REPO_DIR = pathlib.Path("/content/ouroboros_repo").resolve()
+DRIVE_ROOT = pathlib.Path(os.environ.get("OUROBOROS_DRIVE_ROOT", DEFAULT_DRIVE_ROOT)).resolve()
+REPO_DIR = pathlib.Path(os.environ.get("OUROBOROS_REPO_DIR", DEFAULT_REPO_DIR)).resolve()
 
 for sub in ["state", "logs", "memory", "index", "locks", "archive"]:
     (DRIVE_ROOT / sub).mkdir(parents=True, exist_ok=True)
@@ -727,4 +744,6 @@ while True:
 
     # Short sleep in active mode (fast response), longer when idle (save CPU)
     _loop_sleep = 0.1 if (_now - _last_message_ts) < _ACTIVE_MODE_SEC else 0.5
+    time.sleep(_loop_sleep)
+ow - _last_message_ts) < _ACTIVE_MODE_SEC else 0.5
     time.sleep(_loop_sleep)
