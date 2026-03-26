@@ -186,7 +186,10 @@ if not CHAT_LOG_PATH.exists():
 # ----------------------------
 BRANCH_DEV = "ouroboros"
 BRANCH_STABLE = "ouroboros-stable"
-REMOTE_URL = f"https://{GITHUB_TOKEN}:x-oauth-basic@github.com/{GITHUB_USER}/{GITHUB_REPO}.git"
+REMOTE_URL = os.environ.get(
+    "OUROBOROS_REMOTE_URL",
+    f"https://{GITHUB_TOKEN}:x-oauth-basic@github.com/{GITHUB_USER}/{GITHUB_REPO}.git",
+)
 
 # ----------------------------
 # 4) Initialize supervisor modules
@@ -724,4 +727,12 @@ while True:
 
     # Short sleep in active mode (fast response), longer when idle (save CPU)
     _loop_sleep = 0.1 if (_now - _last_message_ts) < _ACTIVE_MODE_SEC else 0.5
+    time.sleep(_loop_sleep)
+    )
+        _last_diag_heartbeat_ts = now_epoch
+
+    # Short sleep in active mode (fast response), longer when idle (save CPU)
+    _loop_sleep = 0.1 if (_now - _last_message_ts) < _ACTIVE_MODE_SEC else 0.5
+    time.sleep(_loop_sleep)
+ow - _last_message_ts) < _ACTIVE_MODE_SEC else 0.5
     time.sleep(_loop_sleep)
